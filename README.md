@@ -11,6 +11,7 @@ This project is based on:
 
 - **[docs/technical-overview.md](docs/technical-overview.md)** - Detailed explanation of tokenization, chunking, and hierarchical summarization
 - **[docs/checkpoint-flow.md](docs/checkpoint-flow.md)** - State machine diagrams and resumption strategy details
+- **[docs/why-tokenize.md](docs/why-tokenize.md)** - Deep dive: Why tokenization is essential (not just character counting)
 - **This README** - User guide and quick start
 
 ## Features
