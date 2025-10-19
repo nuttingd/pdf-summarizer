@@ -221,24 +221,37 @@ Progress tracking in `.progress_state.json`:
 
 ## Configuration
 
-Edit the `CONFIG` dictionary in `main.py` to customize:
+### Environment Variables
 
-```python
-CONFIG = {
-    "api_url": "http://localhost:1234/v1/chat/completions",
-    "model_name": "qwen/qwen3-30b-a3b-2507",
-    "base_model_name": "allenai/Llama-3.1-Tulu-3-8B",  # For tokenization
-    "max_tokens": 3000,          # Max tokens in LLM response
-    "max_input_tokens": 6000,    # Max input tokens for final summarization
-    "numsentences": 10,          # Sentences per chunk summary
-    "numfinalsent": 20,          # Sentences in final summary
-    "temperature": 0.0,
-    "chunk_size": 3000,          # Tokens per chunk
-    "max_retries": 3,
-    "retry_delay": 5.0,
-    "timeout": 1200,
-    "api_call_delay": 10,
-}
+All configuration options can be set via environment variables:
+
+| Environment Variable | Default | Description |
+|---------------------|---------|-------------|
+| `PDF_SUMMARIZER_API_URL` | `http://localhost:1234/v1/chat/completions` | LLM API endpoint |
+| `PDF_SUMMARIZER_MODEL_NAME` | `qwen/qwen3-30b-a3b-2507` | Model name for summarization |
+| `PDF_SUMMARIZER_BASE_MODEL` | `allenai/Llama-3.1-Tulu-3-8B` | Base model for tokenization |
+| `PDF_SUMMARIZER_MAX_TOKENS` | `3000` | Max tokens in LLM response (fallback) |
+| `PDF_SUMMARIZER_MAX_INPUT_TOKENS` | `5000` | Max input tokens for batched summarization |
+| `PDF_SUMMARIZER_CHUNK_SENTENCES` | `10` | Sentences per chunk summary |
+| `PDF_SUMMARIZER_FINAL_SENTENCES` | `20` | Sentences in final summary |
+| `PDF_SUMMARIZER_TEMPERATURE` | `0.0` | LLM temperature |
+| `PDF_SUMMARIZER_CHUNK_SIZE` | `3000` | Tokens per chunk |
+| `PDF_SUMMARIZER_MAX_RETRIES` | `3` | Maximum retries for API calls |
+| `PDF_SUMMARIZER_RETRY_DELAY` | `5.0` | Delay between retries (seconds) |
+| `PDF_SUMMARIZER_TIMEOUT` | `1200` | API call timeout (seconds) |
+| `PDF_SUMMARIZER_API_DELAY` | `10` | Delay between API calls (seconds) |
+
+**Example usage:**
+
+```bash
+# Use a different API endpoint
+export PDF_SUMMARIZER_API_URL="http://my-server:8080/v1/chat/completions"
+pdf-summarizer document.pdf
+
+# Use a different model
+export PDF_SUMMARIZER_MODEL_NAME="llama-2-70b"
+export PDF_SUMMARIZER_BASE_MODEL="meta-llama/Llama-2-70b-hf"
+pdf-summarizer document.pdf
 ```
 
 ### Configuring for Different Context Windows

@@ -17,21 +17,21 @@ logging.basicConfig(
     handlers=[logging.FileHandler("pdf_summarizer.log"), logging.StreamHandler()],
 )
 
-# Configuration dictionary
+# Configuration dictionary with environment variable support
 CONFIG = {
-    "api_url": "http://localhost:1234/v1/chat/completions",
-    "model_name": "qwen/qwen3-30b-a3b-2507",  # Example model name
-    "base_model_name": "allenai/Llama-3.1-Tulu-3-8B",  # Base model for tokenization
-    "max_tokens": 3000,  # Default max_tokens (fallback, rarely used now - we use adaptive sizing)
-    "max_input_tokens": 5000,  # Maximum input tokens for batched summarization
-    "numsentences": 10,  # Sentences per chunk summary
-    "numfinalsent": 20,  # Sentences in final summary
-    "temperature": 0.0,
-    "chunk_size": 3000,  # Chunk size in tokens (1 token ≈ 4 characters)
-    "max_retries": 3,  # Maximum retries for API calls
-    "retry_delay": 5.0,  # Delay between retries (seconds)
-    "timeout": 1200,  # Increased timeout to 1200 seconds (20 minutes)
-    "api_call_delay": 10,  # Delay between API calls to avoid overloading the API
+    "api_url": os.getenv("PDF_SUMMARIZER_API_URL", "http://localhost:1234/v1/chat/completions"),
+    "model_name": os.getenv("PDF_SUMMARIZER_MODEL_NAME", "qwen/qwen3-30b-a3b-2507"),
+    "base_model_name": os.getenv("PDF_SUMMARIZER_BASE_MODEL", "allenai/Llama-3.1-Tulu-3-8B"),
+    "max_tokens": int(os.getenv("PDF_SUMMARIZER_MAX_TOKENS", "3000")),
+    "max_input_tokens": int(os.getenv("PDF_SUMMARIZER_MAX_INPUT_TOKENS", "5000")),
+    "numsentences": int(os.getenv("PDF_SUMMARIZER_CHUNK_SENTENCES", "10")),
+    "numfinalsent": int(os.getenv("PDF_SUMMARIZER_FINAL_SENTENCES", "20")),
+    "temperature": float(os.getenv("PDF_SUMMARIZER_TEMPERATURE", "0.0")),
+    "chunk_size": int(os.getenv("PDF_SUMMARIZER_CHUNK_SIZE", "3000")),
+    "max_retries": int(os.getenv("PDF_SUMMARIZER_MAX_RETRIES", "3")),
+    "retry_delay": float(os.getenv("PDF_SUMMARIZER_RETRY_DELAY", "5.0")),
+    "timeout": int(os.getenv("PDF_SUMMARIZER_TIMEOUT", "1200")),
+    "api_call_delay": int(os.getenv("PDF_SUMMARIZER_API_DELAY", "10")),
 }
 
 
