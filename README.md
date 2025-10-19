@@ -26,15 +26,23 @@ This project is based on:
 
 ## Installation
 
-### From Source
+### Using pipx (Recommended)
 
 ```bash
 git clone https://github.com/nuttingd/news-summarizer.git
 cd news-summarizer
-pip install -e .
+pipx install .
 ```
 
-This installs the `pdf-summarizer` command globally.
+### Using pip
+
+```bash
+git clone https://github.com/nuttingd/news-summarizer.git
+cd news-summarizer
+pip install .
+```
+
+Both methods install the `pdf-summarizer` command globally.
 
 ## Usage
 

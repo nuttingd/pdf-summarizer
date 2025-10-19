@@ -47,7 +47,11 @@ def extract_text_from_pdf(pdf_path: str) -> Optional[str]:
         with open(pdf_path, "rb") as pdf_file:
             pdf_reader = PyPDF2.PdfReader(pdf_file)
             text = ""
-            for page in tqdm(range(len(pdf_reader.pages)), desc="Extracting PDF text"):
+            for page in tqdm(
+                range(len(pdf_reader.pages)),
+                desc="Extracting PDF text",
+                file=sys.stderr,
+            ):
                 text += pdf_reader.pages[page].extract_text()
             return text
     except FileNotFoundError:
@@ -415,6 +419,7 @@ def process_pdf_file(
             desc="Processing chunks",
             initial=last_chunk_index + 1,
             total=len(chunks),
+            file=sys.stderr,
         )
     ):
         actual_index = last_chunk_index + 1 + i
@@ -497,21 +502,31 @@ def process_single_pdf(
 
     if result:
         if output_mode == "console":
-            # Output to console
-            print("\n" + "=" * 80)
-            print(f"SUMMARY OF: {pdf_path}")
-            print("=" * 80)
-            print(result.get("summary", "No summary generated"))
-            print("=" * 80)
-            print("\nMetadata:")
-            print(f"  - Chunks processed: {result['metadata'].get('chunks', 'N/A')}")
-            print(f"  - Timestamp: {result['metadata'].get('timestamp', 'N/A')}")
+            # Output metadata to stderr
+            print("\n" + "=" * 80, file=sys.stderr)
+            print(f"SUMMARY OF: {pdf_path}", file=sys.stderr)
+            print("=" * 80, file=sys.stderr)
+            print("Metadata:", file=sys.stderr)
+            print(
+                f"  - Chunks processed: {result['metadata'].get('chunks', 'N/A')}",
+                file=sys.stderr,
+            )
+            print(
+                f"  - Timestamp: {result['metadata'].get('timestamp', 'N/A')}",
+                file=sys.stderr,
+            )
 
             # Show chunk summaries if available
             chunk_summaries = result.get("chunk_summaries", [])
             if chunk_summaries:
-                print(f"  - Chunk summaries: {len(chunk_summaries)}")
-            print("=" * 80 + "\n")
+                print(
+                    f"  - Chunk summaries: {len(chunk_summaries)}", file=sys.stderr
+                )
+            print("=" * 80, file=sys.stderr)
+            print("", file=sys.stderr)  # Empty line
+
+            # Output ONLY the summary to stdout
+            print(result.get("summary", "No summary generated"))
         return result
     else:
         logging.error(f"Failed to process {pdf_path}")
@@ -541,7 +556,7 @@ def process_batch_pdfs(
     logging.info(f"Found {len(pdf_files)} PDF files in {pdf_folder}")
 
     results = {}
-    for filename in tqdm(pdf_files, desc="Processing PDF files"):
+    for filename in tqdm(pdf_files, desc="Processing PDF files", file=sys.stderr):
         pdf_path = os.path.join(pdf_folder, filename)
 
         # Skip if already completed
@@ -700,20 +715,20 @@ def main():
             pdf_folder=args.batch, output_folder=args.output_dir, resume=args.resume
         )
 
-        # Print summary
+        # Print summary to stderr
         total = len(results)
         success = sum(1 for status in results.values() if status == "success")
         skipped = sum(1 for status in results.values() if status == "skipped")
         failed = sum(1 for status in results.values() if status == "failed")
 
-        print("\n" + "=" * 80)
-        print("BATCH PROCESSING SUMMARY")
-        print("=" * 80)
-        print(f"Total files: {total}")
-        print(f"Successful: {success}")
-        print(f"Skipped: {skipped}")
-        print(f"Failed: {failed}")
-        print("=" * 80 + "\n")
+        print("\n" + "=" * 80, file=sys.stderr)
+        print("BATCH PROCESSING SUMMARY", file=sys.stderr)
+        print("=" * 80, file=sys.stderr)
+        print(f"Total files: {total}", file=sys.stderr)
+        print(f"Successful: {success}", file=sys.stderr)
+        print(f"Skipped: {skipped}", file=sys.stderr)
+        print(f"Failed: {failed}", file=sys.stderr)
+        print("=" * 80 + "\n", file=sys.stderr)
 
         sys.exit(0 if failed == 0 else 1)
 
