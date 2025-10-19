@@ -9,10 +9,9 @@ This project is based on:
 
 ## Documentation
 
-- **[docs/technical-overview.md](docs/technical-overview.md)** - Detailed explanation of tokenization, chunking, and hierarchical summarization
-- **[docs/checkpoint-flow.md](docs/checkpoint-flow.md)** - State machine diagrams and resumption strategy details
-- **[docs/why-tokenize.md](docs/why-tokenize.md)** - Deep dive: Why tokenization is essential (not just character counting)
-- **This README** - User guide and quick start
+- **[docs/architecture.md](docs/architecture.md)** - How it works: tokenization, chunking, recursive summarization
+- **[docs/checkpoints.md](docs/checkpoints.md)** - Checkpoint system and resumption details
+- **This README** - User guide, quick start, configuration
 
 ## Features
 
@@ -131,7 +130,7 @@ The system automatically handles documents that produce too many chunk summaries
 1 final summary (400 tokens)
 ```
 
-See [docs/technical-overview.md](docs/technical-overview.md#stage-4-final-summarization-recursive-hierarchical-aggregation) for detailed explanation.
+See [docs/architecture.md](docs/architecture.md) for detailed explanation.
 
 ### 4. Error Recovery
 
