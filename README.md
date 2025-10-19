@@ -1,4 +1,4 @@
-# news-summarizer
+# pdf-summarizer
 
 PDF Summarizer with LLM - A resilient, production-ready tool for summarizing PDF documents using local LLMs.
 
@@ -29,16 +29,16 @@ This project is based on:
 ### Using pipx (Recommended)
 
 ```bash
-git clone https://github.com/nuttingd/news-summarizer.git
-cd news-summarizer
+git clone https://github.com/nuttingd/pdf-summarizer.git
+cd pdf-summarizer
 pipx install .
 ```
 
 ### Using pip
 
 ```bash
-git clone https://github.com/nuttingd/news-summarizer.git
-cd news-summarizer
+git clone https://github.com/nuttingd/pdf-summarizer.git
+cd pdf-summarizer
 pip install .
 ```
 

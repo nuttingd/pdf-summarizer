@@ -25,8 +25,8 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/nuttingd/news-summarizer"
-Documentation = "https://github.com/nuttingd/news-summarizer/blob/main/README.md"
+Repository = "https://github.com/nuttingd/pdf-summarizer"
+Documentation = "https://github.com/nuttingd/pdf-summarizer/blob/main/README.md"
 
 [project.scripts]
 pdf-summarizer = "pdf_summarizer.cli:main"
