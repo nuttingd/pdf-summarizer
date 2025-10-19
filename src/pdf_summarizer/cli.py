@@ -9,7 +9,6 @@ import PyPDF2
 import requests
 from tqdm import tqdm
 import re
-from transformers import AutoTokenizer
 
 # Set up logging
 logging.basicConfig(
@@ -64,7 +63,7 @@ def extract_text_from_pdf(pdf_path: str) -> Optional[str]:
 
 def split_text_into_chunks(
     text: str,
-    tokenizer: AutoTokenizer,
+    tokenizer,  # AutoTokenizer - type hint removed to avoid early import
     chunk_size: int = CONFIG["chunk_size"],
     overlap: int = 100,
 ) -> List[str]:
@@ -157,7 +156,7 @@ def summarize_text(
 
 
 def create_recursive_summary(
-    summaries: List[str], tokenizer: AutoTokenizer
+    summaries: List[str], tokenizer  # AutoTokenizer - type hint removed to avoid early import
 ) -> Optional[str]:
     """
     Create a final summary from chunk summaries using recursive hierarchical approach.
@@ -381,8 +380,9 @@ def process_pdf_file(
             save_checkpoint(checkpoint_file, checkpoint_data)
             logging.info("Saved extracted text to checkpoint")
 
-    # Load tokenizer
+    # Load tokenizer (lazy import to speed up --help)
     try:
+        from transformers import AutoTokenizer
         tokenizer = AutoTokenizer.from_pretrained(CONFIG["base_model_name"])
         tokenizer_class_name = type(tokenizer).__name__
         logging.info(f"Using tokenizer: {tokenizer_class_name}")
