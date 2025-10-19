@@ -598,19 +598,19 @@ def parse_arguments():
         epilog="""
 Examples:
   # Process single PDF and output to console
-  python main.py document.pdf
+  pdf-summarizer document.pdf
 
   # Resume interrupted single PDF processing
-  python main.py document.pdf --resume
+  pdf-summarizer document.pdf --resume
 
   # Process single PDF with custom output
-  python main.py document.pdf --output summary.json
+  pdf-summarizer document.pdf --output summary.json
 
   # Process all PDFs in a folder (batch mode)
-  python main.py --batch ./pdfs --output-dir ./summaries
+  pdf-summarizer --batch ./pdfs --output-dir ./summaries
 
   # Resume interrupted batch processing
-  python main.py --batch ./pdfs --output-dir ./summaries --resume
+  pdf-summarizer --batch ./pdfs --output-dir ./summaries --resume
         """,
     )
 

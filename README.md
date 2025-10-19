@@ -26,9 +26,15 @@ This project is based on:
 
 ## Installation
 
+### From Source
+
 ```bash
-pip install PyPDF2 requests tqdm torch transformers
+git clone https://github.com/nuttingd/news-summarizer.git
+cd news-summarizer
+pip install -e .
 ```
+
+This installs the `pdf-summarizer` command globally.
 
 ## Usage
 
@@ -37,7 +43,7 @@ pip install PyPDF2 requests tqdm torch transformers
 Process a single PDF and display the summary in the console:
 
 ```bash
-python main.py document.pdf
+pdf-summarizer document.pdf
 ```
 
 ### Single PDF to File
@@ -45,7 +51,7 @@ python main.py document.pdf
 Process a single PDF and save the summary to a JSON file:
 
 ```bash
-python main.py document.pdf --output summary.json
+pdf-summarizer document.pdf --output summary.json
 ```
 
 ### Batch Mode
@@ -53,7 +59,7 @@ python main.py document.pdf --output summary.json
 Process all PDFs in a folder:
 
 ```bash
-python main.py --batch ./pdfs --output-dir ./summaries
+pdf-summarizer --batch ./pdfs --output-dir ./summaries
 ```
 
 ### Resume Interrupted Batch
@@ -61,13 +67,13 @@ python main.py --batch ./pdfs --output-dir ./summaries
 If batch processing is interrupted, resume from the last checkpoint:
 
 ```bash
-python main.py --batch ./pdfs --output-dir ./summaries --resume
+pdf-summarizer --batch ./pdfs --output-dir ./summaries --resume
 ```
 
 ### Adjust Logging Level
 
 ```bash
-python main.py document.pdf --log-level DEBUG
+pdf-summarizer document.pdf --log-level DEBUG
 ```
 
 ## Resilience Features
@@ -284,29 +290,29 @@ The `max_input_tokens` setting controls batching for large documents. Set based 
 ### Example 1: Quick Summary to Console
 
 ```bash
-python main.py research_paper.pdf
+pdf-summarizer research_paper.pdf
 ```
 
 ### Example 2: Process and Save
 
 ```bash
-python main.py research_paper.pdf -o paper_summary.json
+pdf-summarizer research_paper.pdf -o paper_summary.json
 ```
 
 ### Example 3: Batch Process Research Papers
 
 ```bash
 # Initial run
-python main.py --batch ./research_papers --output-dir ./paper_summaries
+pdf-summarizer --batch ./research_papers --output-dir ./paper_summaries
 
 # If interrupted, resume
-python main.py --batch ./research_papers --output-dir ./paper_summaries --resume
+pdf-summarizer --batch ./research_papers --output-dir ./paper_summaries --resume
 ```
 
 ### Example 4: Debug Mode
 
 ```bash
-python main.py document.pdf --log-level DEBUG
+pdf-summarizer document.pdf --log-level DEBUG
 ```
 
 ## How Resumability Works
