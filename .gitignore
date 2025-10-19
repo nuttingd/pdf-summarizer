@@ -1,0 +1,6 @@
+pdfs/
+.venv/
+.env
+.envrc
+
+pdf_summarizer.log
