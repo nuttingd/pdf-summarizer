@@ -9,8 +9,8 @@ This project is based on:
 
 ## Documentation
 
-- **[TECHNICAL_OVERVIEW.md](TECHNICAL_OVERVIEW.md)** - Detailed explanation of tokenization, chunking, and hierarchical summarization
-- **[CHECKPOINT_FLOW.md](CHECKPOINT_FLOW.md)** - State machine diagrams and resumption strategy details
+- **[docs/technical-overview.md](docs/technical-overview.md)** - Detailed explanation of tokenization, chunking, and hierarchical summarization
+- **[docs/checkpoint-flow.md](docs/checkpoint-flow.md)** - State machine diagrams and resumption strategy details
 - **This README** - User guide and quick start
 
 ## Features
@@ -130,7 +130,7 @@ The system automatically handles documents that produce too many chunk summaries
 1 final summary (400 tokens)
 ```
 
-See [TECHNICAL_OVERVIEW.md](TECHNICAL_OVERVIEW.md#stage-4-final-summarization-recursive-hierarchical-aggregation) for detailed explanation.
+See [docs/technical-overview.md](docs/technical-overview.md#stage-4-final-summarization-recursive-hierarchical-aggregation) for detailed explanation.
 
 ### 4. Error Recovery
 

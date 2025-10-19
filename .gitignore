@@ -1,6 +1,16 @@
-pdfs/
+# Python virtual environment
 .venv/
+__pycache__/
+*.pyc
+
+# Environment files
 .env
 .envrc
 
-pdf_summarizer.log
+# Generated files
+pdfs/
+.checkpoints/
+*.log
+
+# Output directories
+summaries/
