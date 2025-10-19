@@ -5,12 +5,10 @@ import logging
 import argparse
 import sys
 from typing import Optional, List, Dict
-from pathlib import Path
 import PyPDF2
 import requests
 from tqdm import tqdm
 import re
-import torch
 from transformers import AutoTokenizer
 
 # Set up logging
@@ -83,7 +81,9 @@ def split_text_into_chunks(
     return chunks
 
 
-def generate_summary_with_lmstudio(prompt: str, max_tokens: Optional[int] = None) -> Optional[str]:
+def generate_summary_with_lmstudio(
+    prompt: str, max_tokens: Optional[int] = None
+) -> Optional[str]:
     """Generate summary with retry logic and improved error reporting."""
     headers = {"Content-Type": "application/json"}
 
@@ -92,7 +92,9 @@ def generate_summary_with_lmstudio(prompt: str, max_tokens: Optional[int] = None
         max_tokens = CONFIG["max_tokens"]
 
     # Log the request details for debugging context issues
-    logging.debug(f"API request: max_tokens={max_tokens}, prompt_length={len(prompt)} chars")
+    logging.debug(
+        f"API request: max_tokens={max_tokens}, prompt_length={len(prompt)} chars"
+    )
 
     for attempt in range(CONFIG["max_retries"]):
         try:
@@ -111,9 +113,15 @@ def generate_summary_with_lmstudio(prompt: str, max_tokens: Optional[int] = None
         except requests.exceptions.HTTPError as e:
             if e.response.status_code == 400:
                 # 400 errors are likely context length issues - don't retry
-                logging.error(f"API returned 400 Bad Request - likely context length exceeded")
-                logging.error(f"Check that max_input_tokens ({CONFIG['max_input_tokens']}) matches your model's context window")
-                logging.error(f"Current model in LM Studio may have a smaller context than expected")
+                logging.error(
+                    "API returned 400 Bad Request - likely context length exceeded"
+                )
+                logging.error(
+                    f"Check that max_input_tokens ({CONFIG['max_input_tokens']}) matches your model's context window"
+                )
+                logging.error(
+                    "Current model in LM Studio may have a smaller context than expected"
+                )
                 return None
             else:
                 logging.error(f"API call failed on attempt {attempt + 1}: {e}")
@@ -127,7 +135,9 @@ def generate_summary_with_lmstudio(prompt: str, max_tokens: Optional[int] = None
     return None
 
 
-def summarize_text(text: str, num_sentences: int = 10, max_tokens: Optional[int] = None) -> Optional[str]:
+def summarize_text(
+    text: str, num_sentences: int = 10, max_tokens: Optional[int] = None
+) -> Optional[str]:
     """Generate a summary of the text."""
     text = re.sub(r"\[[0-9]+\]", "", text)  # Remove citation markers
     text = re.sub(r"\d{4}", "", text)  # Remove years
@@ -142,7 +152,9 @@ def summarize_text(text: str, num_sentences: int = 10, max_tokens: Optional[int]
     return generate_summary_with_lmstudio(prompt, max_tokens=max_tokens)
 
 
-def create_recursive_summary(summaries: List[str], tokenizer: AutoTokenizer) -> Optional[str]:
+def create_recursive_summary(
+    summaries: List[str], tokenizer: AutoTokenizer
+) -> Optional[str]:
     """
     Create a final summary from chunk summaries using recursive hierarchical approach.
 
@@ -159,7 +171,9 @@ def create_recursive_summary(summaries: List[str], tokenizer: AutoTokenizer) -> 
         token_count = len(combined_tokens)
         logging.info(f"Combined summaries token count: {token_count}")
     except Exception as e:
-        logging.warning(f"Could not count tokens, proceeding with direct summarization: {e}")
+        logging.warning(
+            f"Could not count tokens, proceeding with direct summarization: {e}"
+        )
         # Fallback to direct summarization
         return summarize_text(combined_text, num_sentences=CONFIG["numfinalsent"])
 
@@ -175,11 +189,15 @@ def create_recursive_summary(summaries: List[str], tokenizer: AutoTokenizer) -> 
 
     # If combined summaries fit in context window, summarize directly
     if token_count <= max_input_tokens:
-        logging.info(f"All summaries fit in context window ({token_count} <= {max_input_tokens}), creating final summary directly")
+        logging.info(
+            f"All summaries fit in context window ({token_count} <= {max_input_tokens}), creating final summary directly"
+        )
         return summarize_text(combined_text, num_sentences=CONFIG["numfinalsent"])
 
     # Otherwise, use recursive hierarchical summarization
-    logging.info(f"Combined summaries too large ({token_count} > {max_input_tokens}), using recursive summarization")
+    logging.info(
+        f"Combined summaries too large ({token_count} > {max_input_tokens}), using recursive summarization"
+    )
 
     # Calculate how many summaries we can process at once
     # Estimate: each summary is roughly token_count / len(summaries) tokens
@@ -194,23 +212,33 @@ def create_recursive_summary(summaries: List[str], tokenizer: AutoTokenizer) -> 
     summaries_per_batch = max(1, int(safe_batch_tokens / avg_summary_tokens))
 
     logging.info(f"Average summary size: {avg_summary_tokens:.0f} tokens")
-    logging.info(f"Safe batch limit: {safe_batch_tokens} tokens ({summaries_per_batch} summaries per batch)")
-    logging.info(f"Processing {len(summaries)} summaries in batches of {summaries_per_batch}")
+    logging.info(
+        f"Safe batch limit: {safe_batch_tokens} tokens ({summaries_per_batch} summaries per batch)"
+    )
+    logging.info(
+        f"Processing {len(summaries)} summaries in batches of {summaries_per_batch}"
+    )
 
     # Group summaries into batches
     intermediate_summaries = []
     for i in range(0, len(summaries), summaries_per_batch):
-        batch = summaries[i:i + summaries_per_batch]
+        batch = summaries[i : i + summaries_per_batch]
         batch_text = " ".join(batch)
 
         # Log batch details for debugging
         batch_num = i // summaries_per_batch + 1
-        total_batches = (len(summaries) + summaries_per_batch - 1) // summaries_per_batch
+        total_batches = (
+            len(summaries) + summaries_per_batch - 1
+        ) // summaries_per_batch
         try:
             batch_tokens = len(tokenizer.encode(batch_text))
-            logging.info(f"Summarizing batch {batch_num}/{total_batches} ({len(batch)} summaries, {batch_tokens} tokens)")
-        except:
-            logging.info(f"Summarizing batch {batch_num}/{total_batches} ({len(batch)} summaries)")
+            logging.info(
+                f"Summarizing batch {batch_num}/{total_batches} ({len(batch)} summaries, {batch_tokens} tokens)"
+            )
+        except Exception:
+            logging.info(
+                f"Summarizing batch {batch_num}/{total_batches} ({len(batch)} summaries)"
+            )
 
         # Summarize this batch
         batch_summary = summarize_text(batch_text, num_sentences=CONFIG["numsentences"])
@@ -225,7 +253,9 @@ def create_recursive_summary(summaries: List[str], tokenizer: AutoTokenizer) -> 
         return None
 
     # Recursively summarize the intermediate summaries
-    logging.info(f"Created {len(intermediate_summaries)} intermediate summaries, recursing...")
+    logging.info(
+        f"Created {len(intermediate_summaries)} intermediate summaries, recursing..."
+    )
     return create_recursive_summary(intermediate_summaries, tokenizer)
 
 
@@ -272,9 +302,7 @@ def load_checkpoint(checkpoint_file: str) -> Optional[Dict]:
 
 
 def process_pdf_file(
-    pdf_path: str,
-    checkpoint_dir: Optional[str] = None,
-    resume: bool = False
+    pdf_path: str, checkpoint_dir: Optional[str] = None, resume: bool = False
 ) -> Optional[Dict[str, any]]:
     """Process a single PDF file and return summary data with checkpoint support.
 
@@ -291,8 +319,7 @@ def process_pdf_file(
         os.makedirs(checkpoint_dir, exist_ok=True)
         filename = os.path.basename(pdf_path)
         checkpoint_file = os.path.join(
-            checkpoint_dir,
-            f"{os.path.splitext(filename)[0]}_checkpoint.json"
+            checkpoint_dir, f"{os.path.splitext(filename)[0]}_checkpoint.json"
         )
 
     # Initialize variables
@@ -314,17 +341,23 @@ def process_pdf_file(
             # Restore previously extracted text
             text = checkpoint_data.get("extracted_text")
             if text:
-                logging.info("Restored extracted text from checkpoint (skipping PDF extraction)")
+                logging.info(
+                    "Restored extracted text from checkpoint (skipping PDF extraction)"
+                )
 
             # Restore tokenized chunks
             chunks = checkpoint_data.get("chunks")
             if chunks:
-                logging.info(f"Restored {len(chunks)} chunks from checkpoint (skipping tokenization)")
+                logging.info(
+                    f"Restored {len(chunks)} chunks from checkpoint (skipping tokenization)"
+                )
 
             # Restore chunk summaries
             chunk_summaries = checkpoint_data.get("chunk_summaries", [])
             last_chunk_index = checkpoint_data.get("last_chunk_index", -1)
-            logging.info(f"Resuming from chunk {last_chunk_index + 1}/{checkpoint_data.get('total_chunks', '?')}")
+            logging.info(
+                f"Resuming from chunk {last_chunk_index + 1}/{checkpoint_data.get('total_chunks', '?')}"
+            )
 
     # Extract text from PDF (skip if already extracted)
     if text is None:
@@ -364,21 +397,25 @@ def process_pdf_file(
         # Save checkpoint with chunks
         if checkpoint_file:
             checkpoint_data = load_checkpoint(checkpoint_file) or {}
-            checkpoint_data.update({
-                "chunks": chunks,
-                "total_chunks": len(chunks),
-                "chunking_timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
-            })
+            checkpoint_data.update(
+                {
+                    "chunks": chunks,
+                    "total_chunks": len(chunks),
+                    "chunking_timestamp": time.strftime("%Y-%m-%d %H:%M:%S"),
+                }
+            )
             save_checkpoint(checkpoint_file, checkpoint_data)
             logging.info(f"Saved {len(chunks)} chunks to checkpoint")
 
     # Process each chunk sequentially with checkpointing
     logging.info(f"Processing chunks {last_chunk_index + 1} to {len(chunks)}...")
     for i, chunk in enumerate(
-        tqdm(chunks[last_chunk_index + 1:],
-             desc="Processing chunks",
-             initial=last_chunk_index + 1,
-             total=len(chunks))
+        tqdm(
+            chunks[last_chunk_index + 1 :],
+            desc="Processing chunks",
+            initial=last_chunk_index + 1,
+            total=len(chunks),
+        )
     ):
         actual_index = last_chunk_index + 1 + i
 
@@ -445,9 +482,7 @@ def process_pdf_file(
 
 
 def process_single_pdf(
-    pdf_path: str,
-    output_mode: str = "console",
-    resume: bool = False
+    pdf_path: str, output_mode: str = "console", resume: bool = False
 ) -> Optional[Dict]:
     """Process a single PDF and output to console or file."""
     if not os.path.exists(pdf_path):
@@ -468,7 +503,7 @@ def process_single_pdf(
             print("=" * 80)
             print(result.get("summary", "No summary generated"))
             print("=" * 80)
-            print(f"\nMetadata:")
+            print("\nMetadata:")
             print(f"  - Chunks processed: {result['metadata'].get('chunks', 'N/A')}")
             print(f"  - Timestamp: {result['metadata'].get('timestamp', 'N/A')}")
 
@@ -484,9 +519,7 @@ def process_single_pdf(
 
 
 def process_batch_pdfs(
-    pdf_folder: str,
-    output_folder: str,
-    resume: bool = False
+    pdf_folder: str, output_folder: str, resume: bool = False
 ) -> Dict[str, str]:
     """Process multiple PDFs with progress tracking and resumability."""
 
@@ -523,9 +556,7 @@ def process_batch_pdfs(
 
         # Process the PDF
         result = process_pdf_file(
-            pdf_path,
-            checkpoint_dir=checkpoint_dir,
-            resume=resume
+            pdf_path, checkpoint_dir=checkpoint_dir, resume=resume
         )
 
         if result:
@@ -580,45 +611,46 @@ Examples:
 
   # Resume interrupted batch processing
   python main.py --batch ./pdfs --output-dir ./summaries --resume
-        """
+        """,
     )
 
     parser.add_argument(
         "pdf_file",
         nargs="?",
-        help="Path to single PDF file to process (outputs to console by default)"
+        help="Path to single PDF file to process (outputs to console by default)",
     )
 
     parser.add_argument(
         "--batch",
         metavar="FOLDER",
-        help="Process all PDFs in the specified folder (batch mode)"
+        help="Process all PDFs in the specified folder (batch mode)",
     )
 
     parser.add_argument(
-        "--output", "-o",
+        "--output",
+        "-o",
         metavar="FILE",
-        help="Output file for single PDF summary (JSON format)"
+        help="Output file for single PDF summary (JSON format)",
     )
 
     parser.add_argument(
         "--output-dir",
         metavar="DIR",
         default="./summaries",
-        help="Output directory for batch mode summaries (default: ./summaries)"
+        help="Output directory for batch mode summaries (default: ./summaries)",
     )
 
     parser.add_argument(
         "--resume",
         action="store_true",
-        help="Resume processing from last checkpoint (works for both single and batch mode)"
+        help="Resume processing from last checkpoint (works for both single and batch mode)",
     )
 
     parser.add_argument(
         "--log-level",
         choices=["DEBUG", "INFO", "WARNING", "ERROR"],
         default="INFO",
-        help="Set logging level (default: INFO)"
+        help="Set logging level (default: INFO)",
     )
 
     return parser.parse_args()
@@ -633,7 +665,10 @@ def main():
 
     # Validate arguments
     if not args.pdf_file and not args.batch:
-        print("Error: Either provide a PDF file or use --batch with a folder", file=sys.stderr)
+        print(
+            "Error: Either provide a PDF file or use --batch with a folder",
+            file=sys.stderr,
+        )
         print("Run with --help for usage information", file=sys.stderr)
         sys.exit(1)
 
@@ -644,7 +679,9 @@ def main():
     # Single file mode
     if args.pdf_file:
         output_mode = "file" if args.output else "console"
-        result = process_single_pdf(args.pdf_file, output_mode=output_mode, resume=args.resume)
+        result = process_single_pdf(
+            args.pdf_file, output_mode=output_mode, resume=args.resume
+        )
 
         if result and args.output:
             try:
@@ -660,9 +697,7 @@ def main():
     # Batch mode
     if args.batch:
         results = process_batch_pdfs(
-            pdf_folder=args.batch,
-            output_folder=args.output_dir,
-            resume=args.resume
+            pdf_folder=args.batch, output_folder=args.output_dir, resume=args.resume
         )
 
         # Print summary
